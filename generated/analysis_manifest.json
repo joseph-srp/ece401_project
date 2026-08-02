@@ -1,0 +1,348 @@
+{
+  "source_commit": "65d212aac5deec5157071dcf6e9b05fce0223c84",
+  "window_start": "2022-06-11",
+  "window_end": "2026-06-10",
+  "source_matches_in_window": 4065,
+  "included_matches": 4037,
+  "included_team_records": 8074,
+  "teams": 260,
+  "review_overrides": 20,
+  "matches_with_recorded_post_90_goals": 19,
+  "late_event_corrections_without_review_override": 13,
+  "excluded_unresolved_matches": 28,
+  "excluded_rows": [
+    {
+      "source_row": 45462,
+      "date": "2022-07-12",
+      "home_team": "Zambia",
+      "away_team": "Botswana",
+      "source_home_score": 1,
+      "source_away_score": 1,
+      "tournament": "COSAFA Cup",
+      "reason": "shootout_nonzero_score_with_incomplete_goal_events"
+    },
+    {
+      "source_row": 45464,
+      "date": "2022-07-13",
+      "home_team": "Senegal",
+      "away_team": "Eswatini",
+      "source_home_score": 1,
+      "source_away_score": 1,
+      "tournament": "COSAFA Cup",
+      "reason": "shootout_nonzero_score_with_incomplete_goal_events"
+    },
+    {
+      "source_row": 45471,
+      "date": "2022-07-17",
+      "home_team": "Mozambique",
+      "away_team": "Senegal",
+      "source_home_score": 1,
+      "source_away_score": 1,
+      "tournament": "COSAFA Cup",
+      "reason": "shootout_nonzero_score_with_incomplete_goal_events"
+    },
+    {
+      "source_row": 45494,
+      "date": "2022-09-22",
+      "home_team": "Thailand",
+      "away_team": "Malaysia",
+      "source_home_score": 1,
+      "source_away_score": 1,
+      "tournament": "King's Cup",
+      "reason": "shootout_nonzero_score_with_incomplete_goal_events"
+    },
+    {
+      "source_row": 45516,
+      "date": "2022-09-23",
+      "home_team": "Iraq",
+      "away_team": "Oman",
+      "source_home_score": 1,
+      "source_away_score": 1,
+      "tournament": "Jordan International Tournament",
+      "reason": "shootout_nonzero_score_with_incomplete_goal_events"
+    },
+    {
+      "source_row": 46078,
+      "date": "2023-06-16",
+      "home_team": "Curaçao",
+      "away_team": "Saint Kitts and Nevis",
+      "source_home_score": 1,
+      "source_away_score": 1,
+      "tournament": "Gold Cup qualification",
+      "reason": "shootout_nonzero_score_with_incomplete_goal_events"
+    },
+    {
+      "source_row": 46101,
+      "date": "2023-06-17",
+      "home_team": "Guyana",
+      "away_team": "Grenada",
+      "source_home_score": 1,
+      "source_away_score": 1,
+      "tournament": "Gold Cup qualification",
+      "reason": "shootout_nonzero_score_with_incomplete_goal_events"
+    },
+    {
+      "source_row": 46165,
+      "date": "2023-06-20",
+      "home_team": "Saint Kitts and Nevis",
+      "away_team": "French Guiana",
+      "source_home_score": 1,
+      "source_away_score": 1,
+      "tournament": "Gold Cup qualification",
+      "reason": "shootout_nonzero_score_with_incomplete_goal_events"
+    },
+    {
+      "source_row": 46232,
+      "date": "2023-07-04",
+      "home_team": "India",
+      "away_team": "Kuwait",
+      "source_home_score": 1,
+      "source_away_score": 1,
+      "tournament": "SAFF Cup",
+      "reason": "shootout_nonzero_score_with_incomplete_goal_events"
+    },
+    {
+      "source_row": 46253,
+      "date": "2023-07-09",
+      "home_team": "Orkney",
+      "away_team": "Greenland",
+      "source_home_score": 2,
+      "source_away_score": 2,
+      "tournament": "Island Games",
+      "reason": "shootout_nonzero_score_with_incomplete_goal_events"
+    },
+    {
+      "source_row": 46283,
+      "date": "2023-07-13",
+      "home_team": "Åland Islands",
+      "away_team": "Falkland Islands",
+      "source_home_score": 1,
+      "source_away_score": 1,
+      "tournament": "Island Games",
+      "reason": "shootout_nonzero_score_with_incomplete_goal_events"
+    },
+    {
+      "source_row": 46290,
+      "date": "2023-07-14",
+      "home_team": "Malawi",
+      "away_team": "Lesotho",
+      "source_home_score": 1,
+      "source_away_score": 1,
+      "tournament": "COSAFA Cup",
+      "reason": "shootout_nonzero_score_with_incomplete_goal_events"
+    },
+    {
+      "source_row": 46355,
+      "date": "2023-09-07",
+      "home_team": "Iraq",
+      "away_team": "India",
+      "source_home_score": 2,
+      "source_away_score": 2,
+      "tournament": "King's Cup",
+      "reason": "shootout_nonzero_score_with_incomplete_goal_events"
+    },
+    {
+      "source_row": 46421,
+      "date": "2023-09-10",
+      "home_team": "Thailand",
+      "away_team": "Iraq",
+      "source_home_score": 2,
+      "source_away_score": 2,
+      "tournament": "King's Cup",
+      "reason": "shootout_nonzero_score_with_incomplete_goal_events"
+    },
+    {
+      "source_row": 46798,
+      "date": "2023-11-21",
+      "home_team": "Mexico",
+      "away_team": "Honduras",
+      "source_home_score": 2,
+      "source_away_score": 0,
+      "tournament": "CONCACAF Nations League",
+      "reason": "shootout_nonzero_score_with_incomplete_goal_events"
+    },
+    {
+      "source_row": 46864,
+      "date": "2023-12-02",
+      "home_team": "Solomon Islands",
+      "away_team": "New Caledonia",
+      "source_home_score": 2,
+      "source_away_score": 2,
+      "tournament": "Pacific Games",
+      "reason": "shootout_nonzero_score_with_incomplete_goal_events"
+    },
+    {
+      "source_row": 47626,
+      "date": "2024-09-10",
+      "home_team": "Cambodia",
+      "away_team": "Sri Lanka",
+      "source_home_score": 2,
+      "source_away_score": 2,
+      "tournament": "AFC Asian Cup qualification",
+      "reason": "shootout_nonzero_score_with_incomplete_goal_events"
+    },
+    {
+      "source_row": 48522,
+      "date": "2025-07-17",
+      "home_team": "Gozo",
+      "away_team": "Western Isles",
+      "source_home_score": 3,
+      "source_away_score": 3,
+      "tournament": "Island Games",
+      "reason": "shootout_nonzero_score_with_incomplete_goal_events"
+    },
+    {
+      "source_row": 48526,
+      "date": "2025-08-13",
+      "home_team": "United States Virgin Islands",
+      "away_team": "Turks and Caicos Islands",
+      "source_home_score": 1,
+      "source_away_score": 1,
+      "tournament": "Outrigger Challenge Cup",
+      "reason": "shootout_nonzero_score_with_incomplete_goal_events"
+    },
+    {
+      "source_row": 48967,
+      "date": "2025-11-17",
+      "home_team": "Cape Verde",
+      "away_team": "Egypt",
+      "source_home_score": 1,
+      "source_away_score": 1,
+      "tournament": "Al Ain International Cup",
+      "reason": "shootout_nonzero_score_with_incomplete_goal_events"
+    },
+    {
+      "source_row": 49024,
+      "date": "2025-11-23",
+      "home_team": "Papua New Guinea",
+      "away_team": "Vanuatu",
+      "source_home_score": 2,
+      "source_away_score": 2,
+      "tournament": "MSG Prime Minister's Cup",
+      "reason": "shootout_nonzero_score_with_incomplete_goal_events"
+    },
+    {
+      "source_row": 49031,
+      "date": "2025-11-26",
+      "home_team": "Comoros",
+      "away_team": "Yemen",
+      "source_home_score": 4,
+      "source_away_score": 4,
+      "tournament": "Arab Cup qualification",
+      "reason": "shootout_nonzero_score_with_incomplete_goal_events"
+    },
+    {
+      "source_row": 49059,
+      "date": "2025-12-12",
+      "home_team": "Algeria",
+      "away_team": "United Arab Emirates",
+      "source_home_score": 1,
+      "source_away_score": 1,
+      "tournament": "Arab Cup",
+      "reason": "shootout_nonzero_score_with_incomplete_goal_events"
+    },
+    {
+      "source_row": 49176,
+      "date": "2026-03-27",
+      "home_team": "Kenya",
+      "away_team": "Estonia",
+      "source_home_score": 1,
+      "source_away_score": 1,
+      "tournament": "FIFA Series",
+      "reason": "shootout_nonzero_score_with_incomplete_goal_events"
+    },
+    {
+      "source_row": 49210,
+      "date": "2026-03-30",
+      "home_team": "Azerbaijan",
+      "away_team": "Sierra Leone",
+      "source_home_score": 1,
+      "source_away_score": 1,
+      "tournament": "FIFA Series",
+      "reason": "shootout_nonzero_score_with_incomplete_goal_events"
+    },
+    {
+      "source_row": 49213,
+      "date": "2026-03-30",
+      "home_team": "Cape Verde",
+      "away_team": "Finland",
+      "source_home_score": 1,
+      "source_away_score": 1,
+      "tournament": "FIFA Series",
+      "reason": "shootout_nonzero_score_with_incomplete_goal_events"
+    },
+    {
+      "source_row": 49217,
+      "date": "2026-03-30",
+      "home_team": "Gabon",
+      "away_team": "Trinidad and Tobago",
+      "source_home_score": 2,
+      "source_away_score": 2,
+      "tournament": "FIFA Series",
+      "reason": "shootout_nonzero_score_with_incomplete_goal_events"
+    },
+    {
+      "source_row": 49350,
+      "date": "2026-06-06",
+      "home_team": "Raetia",
+      "away_team": "Rouet-Provence",
+      "source_home_score": 3,
+      "source_away_score": 3,
+      "tournament": "CONIFA European Football Cup",
+      "reason": "shootout_nonzero_score_with_incomplete_goal_events"
+    }
+  ],
+  "duplicate_match_keys": 0,
+  "negative_scores": 0,
+  "world_cup_2026_leakage": 0,
+  "name_alias_audit": [
+    {
+      "source_alias": "DR Congo",
+      "canonical_name": "Congo DR",
+      "occurrences_in_estimation_window": 47,
+      "remaining_after_normalization": 0
+    }
+  ],
+  "unresolved_configured_aliases": 0,
+  "selected_half_life": 730,
+  "validation_matches": 122,
+  "validation_exclusions": 0,
+  "simulations_per_model_group": 50000,
+  "random_seed": 401026,
+  "checks": {
+    "duplicate_match_keys_zero": true,
+    "negative_scores_zero": true,
+    "world_cup_leakage_zero": true,
+    "two_records_per_match": true,
+    "validation_min_history": true,
+    "validation_strict_past": true,
+    "validation_probability_sums": true,
+    "worldcup_probability_sums": true,
+    "tail_tolerance": true,
+    "worldcup_prediction_rows_48": true,
+    "configured_aliases_resolved": true,
+    "selected_half_life_is_objective_minimizer": true,
+    "simulation_team_position_sums": true,
+    "simulation_position_team_sums": true,
+    "simulation_top_two_identity": true,
+    "simulated_standings_are_permutations": true,
+    "simulation_reproducible_seed_401026": true
+  },
+  "outputs": {
+    "all_team_matches_90min.csv": "060f8743fb9c1d0da4885dc55d11d3e0b1d52e10aa8321804690c2796c817109",
+    "all_team_records_90min.csv": "aa762364fe8095b1409224518aa2b542eefff09457fde1f1941d5f7c58a09a54",
+    "descriptive_statistics.csv": "e11bfa3aeca048b2c8fdcf213b4c462fcd0986f6fde04dd8c5e96e1f769a03c1",
+    "validation_predictions.csv": "530a115aca237528bd32b94b719b0bf501749bdb1ccd2ae32fb4ba8465ccfdc5",
+    "validation_half_life_grid.csv": "723a85ee68a15c3147dab186b286b3d555b334e0a0681eefea112049444a2bc5",
+    "validation_metrics.csv": "4644a5b6b8df9428a13f876fb7f8b6ee952a03208d16e10851447a5687342836",
+    "validation_exclusions.csv": "f01a374e9c81e3db89b3a42940c4d6a5447684986a1296e42bf13f196eed6295",
+    "team_parameters.csv": "af737a9f33954a3a2a44a53a6990f3c9c5071723fb1f3c4abdc47c6d4cad8e43",
+    "overall_parameters.csv": "6da8402098c62975942f337e7d34630eae14811320dc2be853e011e8aa61f6ff",
+    "worldcup_predictions.csv": "10fb2333f28a4199ab6e2141b4e6ccf42b2f2efef4c74caa3d5baa87b9450c4d",
+    "worldcup_metrics.csv": "6df7621cad88d081f736a95c6f7d8e175ed6b6d122ecedc114d2a171b940ca0e",
+    "group_metrics.csv": "d441c5cb71c7ab92f6173e2ce0552f5c5b5ff6dc7189c5b93efaef8d4a0f58e6",
+    "simulation_summary.csv": "16350f3dfd2020eec4511cfd49cf0043bda60bd1eaa07fd256aa128110c6eac4",
+    "simulation_group_summary.csv": "a66e846082852ab9cfe00b708a170ef9195eb7aea1c7cc157b29aae759847826",
+    "name_alias_audit.csv": "e83714fdd0c845fd67e29ae9e56505f9003fde142fd296b77116f4cc2ecc0d01"
+  }
+}

@@ -1,0 +1,9 @@
+﻿model,group,simulations,seed,exact_actual_order_probability,residual_random_tie_probability,all_standings_are_permutations
+M1,F,50000,401026,0.0971,0.01018,True
+M1,K,50000,401026,0.06592,0.01182,True
+M2,F,50000,401026,0.1002,0.00974,True
+M2,K,50000,401026,0.0745,0.01334,True
+M3,F,50000,401026,0.06678,0.01464,True
+M3,K,50000,401026,0.04888,0.04474,True
+M4,F,50000,401026,0.0743,0.0147,True
+M4,K,50000,401026,0.0551,0.04112,True

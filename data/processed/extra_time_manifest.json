@@ -1,0 +1,11 @@
+﻿{
+    "generated_at":  "2026-08-02T01:56:45Z",
+    "candidate_matches_reviewed":  20,
+    "verified_extra_time_matches":  16,
+    "verified_no_extra_time_shootouts":  4,
+    "matches_with_score_changes":  6,
+    "corrected_match_rows":  378,
+    "corrected_team_records":  382,
+    "corrected_match_sha256":  "08cc8bd9dead1e186d1dee6691610b88337316324c69735f10b99e8333af8ce3",
+    "corrected_record_sha256":  "c5dd1ccf4ae514d4253f0a46192fb5c49422d93f79679dfebd8d5ec3e178bc5a"
+}

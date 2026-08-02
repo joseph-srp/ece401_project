@@ -1,0 +1,593 @@
+\documentclass[11pt]{article}
+
+% ================================================================
+% Compile sequence:
+%   pdflatex world_cup_poisson_report
+%   biber world_cup_poisson_report
+%   pdflatex world_cup_poisson_report
+%   pdflatex world_cup_poisson_report
+% ================================================================
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{booktabs,tabularx,longtable,multirow,array}
+\usepackage{graphicx,float,caption,subcaption}
+\usepackage{pdflscape}
+\usepackage{siunitx}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage{setspace}
+\usepackage{csquotes}
+\usepackage{hyperref}
+\usepackage[nameinlink,noabbrev]{cleveref}
+\usepackage[backend=biber,style=apa,sorting=nyt,maxcitenames=2,maxbibnames=99]{biblatex}
+\addbibresource{references.bib}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue!50!black,
+    citecolor=blue!50!black,
+    urlcolor=blue!50!black,
+    pdftitle={A Comparative Study of Poisson Models for Predicting Groups F and K of the 2026 FIFA World Cup}
+}
+
+\setstretch{1.05}
+\setlength{\parindent}{1.5em}
+\setlength{\parskip}{0.2em}
+\setlength{\emergencystretch}{2em}
+\sisetup{round-mode=places,round-precision=3}
+
+\newcommand{\modelone}{\textit{M1}}
+\newcommand{\modeltwo}{\textit{M2}}
+\newcommand{\modelthree}{\textit{M3}}
+\newcommand{\modelfour}{\textit{M4}}
+\input{generated/latex/report_numbers.tex}
+
+\title{\textbf{A Comparative Study of Poisson Models for Predicting\\Groups F and K of the 2026 FIFA World Cup}}
+\author{Suning Lang, Xiaoxuan Huang, Xueshan Mai, Miao Qi, Shuxuan Liu}
+\date{ECE4010J Probabilistic Methods in Engineering\\Summer 2026}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+This study compares four independent-Poisson models for Groups F and K of the 2026 FIFA World Cup: basic and time-weighted scoring-rate models, with and without attack--defense adjustment. A reproducible dataset of regulation-time men's international scores through 10 June 2026 is used for estimation. Rolling validation on \ValidationMatches{} pre-tournament matches selects a \SelectedHalfLife-day half-life without access to World Cup outcomes. The attack--defense model \BestValidationModel{} has the lowest validation exact-score log score (\BestValidationLog), whereas the time-weighted basic model gives the lowest World Cup Brier and log scores across the twelve-match test set. Attack--defense adjustment nevertheless reduces World Cup goal mean absolute error. Fifty-thousand simulations per model apply the official score-based group tie-break order and show substantial uncertainty in both final group orders; unresolved conduct and ranking criteria are approximated by a random fallback. The results illustrate that added model structure can improve one predictive objective without improving every probabilistic score.
+\end{abstract}
+
+\section{Introduction}
+
+Football scores are nonnegative integer counts, and the Poisson distribution therefore provides a natural starting point for probabilistic match modelling. Rather than producing only a single predicted winner or score, a Poisson model assigns probabilities to all possible goal totals and scorelines. These probabilities can then be aggregated into the probabilities of a win, draw, or loss. This distributional output is especially useful because an observed football result is only one realization from a highly variable match process.
+
+The simplest model treats a team's historical mean number of goals as its expected scoring rate in every future match. That approach is transparent, but it omits two potentially important sources of information. First, it does not distinguish between opponents with strong and weak defenses. Second, it treats old and recent matches as equally informative even though national-team strength can change through coaching, selection, tactics, and player availability. Earlier football models have incorporated separate attacking and defensive parameters \parencite{maher1982}, while later work has emphasized dynamic performance and time depreciation \parencite{dixoncoles1997,ley2019}.
+
+This report studies these two extensions separately and jointly. Four models are compared:
+\begin{align*}
+\modelone &: \text{Basic Poisson},\\
+\modeltwo &: \text{Time-Weighted Poisson},\\
+\modelthree &: \text{Attack--Defense Poisson},\\
+\modelfour &: \text{Time-Weighted Attack--Defense Poisson}.
+\end{align*}
+The comparison is deliberately limited to these four models so that each change has a clear interpretation. The contrast between \modeltwo{} and \modelone{} isolates the effect of recency weighting, while the contrast between \modelthree{} and \modelone{} isolates the effect of separating attack and defense. The fourth model evaluates whether the two modifications are complementary.
+
+The final test set consists of the twelve matches in Groups F and K of the 2026 FIFA World Cup. Group F contained the Netherlands, Japan, Sweden, and Tunisia, while Group K contained Portugal, Colombia, Uzbekistan, and Congo DR \parencite{fifaGroupF2026,fifaGroupK2026}. Using two groups rather than one increases the number and diversity of test matches while preserving a coherent tournament setting. All parameter estimation and model selection must use information available no later than 10 June 2026, before the tournament began, to avoid data leakage.
+
+The study addresses five questions:
+\begin{enumerate}[label=\textbf{RQ\arabic*:},leftmargin=3.3em]
+    \item How well does a basic independent-Poisson model predict the selected World Cup matches?
+    \item Does weighting recent matches more heavily improve predictive performance?
+    \item Does separating team strength into attacking and defensive components improve predictive performance?
+    \item Does combining time weighting with attack--defense adjustment produce the strongest model?
+    \item How closely do the group-standing distributions simulated by the four models correspond to the observed standings?
+\end{enumerate}
+
+The central claim of the report will be determined by out-of-sample performance rather than by the apparent sophistication of a model. A more elaborate model will be judged preferable only if it improves proper probabilistic scores or other pre-specified evaluation measures.
+
+\section{Background and Related Work}
+
+\subsection{Poisson modelling of goal counts}
+
+A random variable $X$ follows a Poisson distribution with parameter $\lambda>0$ if
+\begin{equation}
+    \Pr(X=k)=\frac{e^{-\lambda}\lambda^k}{k!},
+    \qquad k=0,1,2,\ldots.
+    \label{eq:poisson-pmf}
+\end{equation}
+The parameter is both the mean and the variance:
+\begin{equation}
+    \mathbb{E}[X]=\lambda,
+    \qquad
+    \operatorname{Var}(X)=\lambda.
+    \label{eq:poisson-moments}
+\end{equation}
+In a football application, $X$ represents the number of goals scored by one team and $\lambda$ represents its expected goals under the model. The equality in \cref{eq:poisson-moments} is testable only approximately in finite data. A sample variance far larger than the sample mean would indicate overdispersion and would weaken the simple Poisson assumption.
+
+If observed goal counts $x_1,\ldots,x_n$ are assumed independent and identically distributed as $\operatorname{Poisson}(\lambda)$, the likelihood is
+\begin{equation}
+    L(\lambda)
+    =\prod_{m=1}^{n}\frac{e^{-\lambda}\lambda^{x_m}}{x_m!}.
+\end{equation}
+The log-likelihood, excluding terms independent of $\lambda$, is
+\begin{equation}
+    \ell(\lambda)=-n\lambda+\left(\sum_{m=1}^{n}x_m\right)\log\lambda+C.
+\end{equation}
+Setting $\partial \ell/\partial\lambda=0$ gives
+\begin{equation}
+    \widehat{\lambda}=\overline{x},
+    \label{eq:poisson-mle}
+\end{equation}
+so the sample mean is the maximum-likelihood estimator of a constant Poisson rate.
+
+\subsection{Attack and defense parameters}
+
+A constant team scoring rate does not account for the quality of the opponent. \textcite{maher1982} introduced team-specific attacking and defensive strengths within a hierarchy of Poisson score models and found that an independent-Poisson structure could provide a reasonably accurate description of football scores, although systematic differences remained. The central idea is that the expected goals of Team A should depend both on Team A's attack and Team B's defense.
+
+The model in this project uses a transparent ratio-based version of that idea. It is less elaborate than a joint maximum-likelihood league model because international teams face different and only partially overlapping sets of opponents. This simplification preserves interpretability but does not fully adjust for the strength of every historical opponent; that limitation is discussed in \cref{sec:limitations}.
+
+\subsection{Time-varying team strength}
+
+National-team performance is not necessarily constant across several years. \textcite{dixoncoles1997} modelled football scores using a Poisson-regression framework that recognized the dynamic nature of team performance. \textcite{ley2019} compared strength-based football models estimated with weighted likelihoods that included time depreciation, thereby assigning less weight to older matches. These studies support treating recency as a modelling choice to be evaluated rather than assuming that all historical matches are equally informative.
+
+The present study uses an exponential half-life representation. The half-life is not selected from the World Cup test matches; it is chosen through pre-tournament historical validation. This separation is necessary to prevent a favorable World Cup result from being used to tune the model that is subsequently evaluated on the same result.
+
+\subsection{Extensions beyond the present study}
+
+The independent-Poisson assumption can be relaxed. \textcite{karlisntzoufras2003} developed bivariate-Poisson models that permit correlation between competing teams' scores and can improve the modelling of draws. The Dixon--Coles adjustment modifies probabilities for low-scoring outcomes such as $0$--$0$, $1$--$0$, $0$--$1$, and $1$--$1$ \parencite{dixoncoles1997}. World Cup simulations have also used Poisson regression with team ratings and venue effects \parencite{dyteclarke2000}. These approaches are relevant benchmarks and possible extensions, but they are not added as extra main models because the present research question focuses specifically on recency and attack--defense structure.
+
+\section{Data}
+
+\subsection{Selected World Cup matches}
+
+The final evaluation covers all six matches in each of Groups F and K. The group compositions are documented by FIFA \parencite{fifaGroupF2026,fifaGroupK2026}. The observed scores in \cref{tab:observed-matches} are taken from the official FIFA match records and are used only as test outcomes, not as model inputs \parencite{fifaResults2026}.
+
+\begin{table}[H]
+\centering
+\caption{Observed scores in the final test set. Matches are listed in tournament calendar order.}
+\label{tab:observed-matches}
+\small
+\begin{tabular}{cllc}
+\toprule
+Group & Team A & Team B & Observed score\\
+\midrule
+F & Netherlands & Japan & 2--2\\
+F & Sweden & Tunisia & 5--1\\
+F & Netherlands & Sweden & 5--1\\
+F & Tunisia & Japan & 0--4\\
+F & Tunisia & Netherlands & 1--3\\
+F & Japan & Sweden & 1--1\\
+\midrule
+K & Portugal & Congo DR & 1--1\\
+K & Uzbekistan & Colombia & 1--3\\
+K & Portugal & Uzbekistan & 5--0\\
+K & Colombia & Congo DR & 1--0\\
+K & Congo DR & Uzbekistan & 3--1\\
+K & Colombia & Portugal & 0--0\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The resulting observed standings are shown in \cref{tab:observed-standings}. These values can be independently reconstructed from \cref{tab:observed-matches}. They provide a target for the group-stage simulations but do not by themselves determine which probabilistic model is best.
+
+\begin{table}[H]
+\centering
+\caption{Observed final standings for Groups F and K.}
+\label{tab:observed-standings}
+\small
+\begin{tabular}{clrrrrr}
+\toprule
+Group & Team & Points & GF & GA & GD & Position\\
+\midrule
+F & Netherlands & 7 & 10 & 4 & $+6$ & 1\\
+F & Japan & 5 & 7 & 3 & $+4$ & 2\\
+F & Sweden & 4 & 7 & 7 & $0$ & 3\\
+F & Tunisia & 0 & 2 & 12 & $-10$ & 4\\
+\midrule
+K & Colombia & 7 & 4 & 1 & $+3$ & 1\\
+K & Portugal & 5 & 6 & 1 & $+5$ & 2\\
+K & Congo DR & 4 & 4 & 3 & $+1$ & 3\\
+K & Uzbekistan & 0 & 2 & 11 & $-9$ & 4\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Historical match data}
+
+The estimation window is 11 June 2022 through 10 June 2026. The analysis uses a frozen snapshot of Jürisoo's public men's international-results repository at commit \texttt{65d212a} \parencite{jurisooDataset}. The snapshot supplies match results, penalty-shootout records, and goal-event minutes. It contains 4,065 source matches in the window. After regulation-time cleaning, \AllTeamMatches{} matches and \AllTeamRecords{} team-match records for \AllTeamCount{} teams remain. The twelve World Cup matches are stored separately and never enter this historical table.
+
+Every retained match is converted into two team-match records. If Japan defeats an opponent 2--1, Japan contributes $(GF,GA)=(2,1)$ and its opponent contributes $(1,2)$. This full-team representation is required for rolling validation: historical opponents outside the eight World Cup teams must have attack and defense estimates. Tables in the main text report the eight focal teams, but all four models use the same full estimation sample.
+
+\subsection{Cleaning rules}
+
+The cleaning procedure is fixed before examining the model scores:
+\begin{enumerate}[leftmargin=2em]
+    \item Retain only senior men's full internationals completed on or before 10 June 2026.
+    \item Exclude penalty-shootout goals.
+    \item Replace a post-extra-time score with its verified 90-minute score. The 20 focal-team candidates were checked against official competition reports \parencite{uefaNetherlandsCroatia2023,cafAlgeriaCongo2026}; for the wider dataset, recorded goals after minute 90 are removed. A nonzero shootout score with incomplete event data is excluded. This rule removes \ExcludedUnresolved{} unresolved matches.
+    \item Use the source repository's generally canonical team labels and apply the explicit alias map across the complete estimation dataset and its supporting shootout and goal-event files. The current additional mapping is \texttt{DR Congo} to \texttt{Congo DR}; the generated alias audit confirms that no configured alias remains to create a duplicate parameter estimate.
+    \item Remove duplicate records and records with missing or internally inconsistent scores.
+    \item Pool home, away, and neutral matches in all four models. Venue information is retained in the cleaned data but is not analyzed as a model dimension here; this omission is discussed as a limitation and possible extension.
+\end{enumerate}
+
+The final cleaned counts are reported in \cref{tab:descriptive}. The mean and variance columns provide a descriptive, not definitive, check of the Poisson mean--variance relationship.
+
+\begin{table}[H]
+\centering
+\caption{Historical sample summary after regulation-time cleaning.}
+\label{tab:descriptive}
+\small
+\input{generated/latex/descriptive_table.tex}
+\end{table}
+
+\section{Methodology}
+
+\subsection{Model 1: Basic Poisson}
+
+For team $t$, let $GF_{tm}$ denote the goals scored in historical match $m$, and let $n_t$ be the number of eligible matches. The basic scoring parameter is
+\begin{equation}
+    \widehat{\lambda}_{t}^{(1)}
+    =\frac{1}{n_t}\sum_{m=1}^{n_t}GF_{tm}.
+    \label{eq:model1}
+\end{equation}
+For a match between Team A and Team B,
+\begin{equation}
+    X_A\sim\operatorname{Poisson}(\widehat{\lambda}_{A}^{(1)}),
+    \qquad
+    X_B\sim\operatorname{Poisson}(\widehat{\lambda}_{B}^{(1)}).
+\end{equation}
+Thus, each team receives the same expected scoring rate against every opponent. This model is retained as a transparent baseline rather than presented as a complete description of international football.
+
+\subsection{Model 2: Time-weighted Poisson}
+
+Let $\Delta t_m$ be the number of days from historical match $m$ to the prediction date. For a half-life $h>0$, define
+\begin{equation}
+    w_m(h)=2^{-\Delta t_m/h}
+          =\exp\left(-\frac{\log 2}{h}\Delta t_m\right).
+    \label{eq:time-weight}
+\end{equation}
+A match played exactly $h$ days earlier receives half the weight of a match played on the prediction date. The weighted scoring rate is
+\begin{equation}
+    \widehat{\lambda}_{t}^{(2)}(h)
+    =\frac{\sum_{m=1}^{n_t}w_m(h)GF_{tm}}
+           {\sum_{m=1}^{n_t}w_m(h)}.
+    \label{eq:model2}
+\end{equation}
+The candidate half-lives are pre-specified as
+\begin{equation}
+    h\in\{180,365,730\}\ \text{days}.
+    \label{eq:half-lives}
+\end{equation}
+The final $h$ is selected using historical validation described in \cref{sec:validation}, not by World Cup performance.
+
+\subsection{Model 3: Attack--defense Poisson}
+
+Let $\mathcal{R}$ be the set of all team-match records in the estimation sample and define the overall mean goals per record as
+\begin{equation}
+    \widehat{\mu}
+    =\frac{\sum_{r\in\mathcal{R}}GF_r}{|\mathcal{R}|}.
+    \label{eq:mu-unweighted}
+\end{equation}
+For team $t$, define attacking strength and defensive weakness as
+\begin{equation}
+    \widehat{A}_t
+    =\frac{\overline{GF}_t}{\widehat{\mu}},
+    \qquad
+    \widehat{D}_t
+    =\frac{\overline{GA}_t}{\widehat{\mu}}.
+    \label{eq:attack-defense}
+\end{equation}
+A value $\widehat{A}_t>1$ indicates that the team's historical scoring rate is above the full-sample average. A value $\widehat{D}_t>1$ indicates that the team concedes more than the full-sample average and is therefore interpreted as greater defensive weakness.
+
+For Team A against Team B, the expected goals are
+\begin{equation}
+    \widehat{\lambda}_{A\mid B}^{(3)}
+    =\widehat{\mu}\widehat{A}_A\widehat{D}_B,
+    \qquad
+    \widehat{\lambda}_{B\mid A}^{(3)}
+    =\widehat{\mu}\widehat{A}_B\widehat{D}_A.
+    \label{eq:model3}
+\end{equation}
+This structure makes the rate match-specific while remaining directly interpretable.
+
+\subsection{Model 4: Time-weighted attack--defense Poisson}
+
+The fourth model combines \cref{eq:time-weight,eq:attack-defense}. For a chosen half-life $h$, define
+\begin{align}
+    \overline{GF}^{(w)}_t(h)
+    &=\frac{\sum_m w_m(h)GF_{tm}}{\sum_m w_m(h)},\\
+    \overline{GA}^{(w)}_t(h)
+    &=\frac{\sum_m w_m(h)GA_{tm}}{\sum_m w_m(h)}.
+    \label{eq:weighted-means}
+\end{align}
+The weighted overall mean is
+\begin{equation}
+    \widehat{\mu}^{(w)}(h)
+    =\frac{\sum_{r\in\mathcal{R}}w_r(h)GF_r}
+           {\sum_{r\in\mathcal{R}}w_r(h)}.
+    \label{eq:mu-weighted}
+\end{equation}
+The corresponding strengths are
+\begin{equation}
+    \widehat{A}^{(w)}_t(h)
+    =\frac{\overline{GF}^{(w)}_t(h)}{\widehat{\mu}^{(w)}(h)},
+    \qquad
+    \widehat{D}^{(w)}_t(h)
+    =\frac{\overline{GA}^{(w)}_t(h)}{\widehat{\mu}^{(w)}(h)}.
+\end{equation}
+The match-specific parameters are
+\begin{equation}
+    \widehat{\lambda}_{A\mid B}^{(4)}
+    =\widehat{\mu}^{(w)}\widehat{A}^{(w)}_A\widehat{D}^{(w)}_B,
+    \qquad
+    \widehat{\lambda}_{B\mid A}^{(4)}
+    =\widehat{\mu}^{(w)}\widehat{A}^{(w)}_B\widehat{D}^{(w)}_A.
+    \label{eq:model4}
+\end{equation}
+The same validation-selected half-life is used in \modeltwo{} and \modelfour{} so that their comparison is not confounded by different tuning rules.
+
+\subsection{Scoreline and match-outcome probabilities}
+
+For every model, the two teams' goal totals are assumed conditionally independent given their estimated rates. If the two rates are $\lambda_A$ and $\lambda_B$, then
+\begin{equation}
+    \Pr(X_A=i,X_B=j)
+    =\frac{e^{-\lambda_A}\lambda_A^i}{i!}
+     \frac{e^{-\lambda_B}\lambda_B^j}{j!}.
+    \label{eq:joint-score}
+\end{equation}
+The win, draw, and loss probabilities are
+\begin{align}
+    p_W&=\Pr(X_A>X_B)=\sum_{i=0}^{\infty}\sum_{j=0}^{i-1}\Pr(X_A=i,X_B=j),\\
+    p_D&=\Pr(X_A=X_B)=\sum_{i=0}^{\infty}\Pr(X_A=i,X_B=i),\\
+    p_L&=\Pr(X_A<X_B)=1-p_W-p_D.
+    \label{eq:wdl}
+\end{align}
+Numerical sums are truncated only after the omitted marginal tail probability for each team is below $10^{-8}$. This adaptive rule avoids an arbitrary fixed maximum score while ensuring that $p_W+p_D+p_L$ is numerically one.
+
+\section{Historical Validation}
+\label{sec:validation}
+
+The World Cup matches form the untouched final test set. Rolling-origin validation is conducted on historical matches involving at least one of the eight selected teams from 1 January 2025 through 10 June 2026. For every validation match, parameters are recomputed from records strictly earlier than that match, with a maximum four-year look-back window. Both teams must have at least 10 prior observations. All 122 candidate validation matches meet this condition after cleaning.
+
+For each candidate half-life in \cref{eq:half-lives}, \modeltwo{} and \modelfour{} generate a scoreline distribution. The selection objective is the mean of their two validation exact-score negative log scores on the same matches. The complete grid appears in \cref{tab:half-life-grid}. Its minimum is \SelectedHalfLifeObjective{} at \SelectedHalfLife{} days; an exact numerical tie would be resolved in favor of the longer half-life.
+
+\subsection{Evaluation metrics}
+
+Probabilistic forecasts are evaluated using proper scoring rules, which reward probability assignments that are both accurate and appropriately calibrated \parencite{gneitingraftery2007}. Let
+\begin{equation}
+    \mathbf{p}_m=(p_{W,m},p_{D,m},p_{L,m})
+\end{equation}
+be the predicted probabilities for match $m$, and let $\mathbf{o}_m$ be the one-hot vector representing the observed outcome.
+
+The multiclass Brier score is
+\begin{equation}
+    BS=\frac{1}{N}\sum_{m=1}^{N}\sum_{c\in\{W,D,L\}}
+    (p_{c,m}-o_{c,m})^2.
+    \label{eq:brier}
+\end{equation}
+Lower values are better. The exact-score negative log score is
+\begin{equation}
+    LS=-\frac{1}{N}\sum_{m=1}^{N}\log
+    \Pr_m(X_A=x_{A,m},X_B=x_{B,m}),
+    \label{eq:logscore}
+\end{equation}
+where $(x_{A,m},x_{B,m})$ is the observed score. Lower values again indicate better forecasts.
+
+Goal mean absolute error is
+\begin{equation}
+    MAE_{goal}
+    =\frac{1}{2N}\sum_{m=1}^{N}
+    \left(
+    |\lambda_{A,m}-x_{A,m}|
+    +|\lambda_{B,m}-x_{B,m}|
+    \right).
+    \label{eq:mae}
+\end{equation}
+Outcome accuracy records whether the largest of $(p_W,p_D,p_L)$ corresponds to the observed class. Accuracy is included for interpretability but is not the primary criterion because it ignores the magnitudes of the probabilities.
+
+\begin{table}[H]
+\centering
+\caption{Historical validation results. Lower Brier, log, and goal-MAE values are better; higher accuracy is better.}
+\label{tab:validation-results}
+\small
+\input{generated/latex/validation_table.tex}
+\end{table}
+
+The common-sample validation comparison in \cref{tab:validation-results} is used only for pre-tournament assessment and half-life selection.
+
+\noindent Selected half-life:
+\begin{equation*}
+    \widehat{h}=\SelectedHalfLife\ \text{days}.
+\end{equation*}
+
+\section{World Cup Predictions and Model Comparison}
+
+After selecting the half-life, all eligible historical data through 10 June 2026 are used to refit the four models. The pipeline saves these parameters before merging the observed World Cup results into the evaluation output.
+
+\subsection{Estimated team parameters}
+
+\begin{table}[H]
+\centering
+\caption{Final pre-tournament parameter estimates. Weighted columns use the validation-selected half-life.}
+\label{tab:team-parameters}
+\small
+\input{generated/latex/team_parameter_table.tex}
+\end{table}
+
+The fitted overall scoring means were $\widehat{\mu}=\OverallMeanUnweighted{}$ and $\widehat{\mu}^{(w)}=\OverallMeanWeighted{}$ for $h=\SelectedHalfLife{}$ days. These values and \cref{tab:team-parameters} approximately reconstruct the match-specific rates in \cref{tab:match-predictions}.
+
+\subsection{Match-level predictions}
+
+\cref{tab:match-predictions} shows complete probabilities for \modelfour{}. The corresponding 48-row output for all four models appears in the appendix and is generated from the same machine-readable prediction file.
+
+\begin{table}[H]
+\centering
+\caption{Match-level probabilities under the final combined model.}
+\label{tab:match-predictions}
+\scriptsize
+\input{generated/latex/prediction_m4_table.tex}
+\end{table}
+
+\cref{fig:scoreline-heatmap} visualizes one of these joint distributions and its adaptive-score support for the opening Group F fixture.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.78\textwidth]{generated/figures/scoreline_heatmap.pdf}
+\caption{Joint scoreline probabilities for Netherlands--Japan under \modelfour{}. Cell labels are percentages; the fitted rates are shown above the panel.}
+\label{fig:scoreline-heatmap}
+\end{figure}
+
+\subsection{Overall predictive performance}
+
+\begin{table}[H]
+\centering
+\caption{World Cup test performance across all twelve matches.}
+\label{tab:worldcup-performance}
+\small
+\input{generated/latex/worldcup_performance_table.tex}
+\end{table}
+
+The aggregate test metrics in \cref{tab:worldcup-performance} are the primary World Cup model comparison; \cref{tab:group-performance} reports the same proper scores separately for the two six-match groups.
+
+Representative \modelfour{} discrepancies illustrate why aggregate scores must be interpreted probabilistically. Sweden--Tunisia finished 5--1 even though the fitted rates were only \SwedenTunisiaLambdaHome{} and \SwedenTunisiaLambdaAway{}, an expected total of \SwedenTunisiaExpectedTotal{} goals; the observed Sweden win had probability \SwedenTunisiaOutcomeProbability{} and the exact score incurred negative log score \SwedenTunisiaNegLog{}. Portugal--Uzbekistan was another upper-tail score: rates \PortugalUzbekistanLambdaHome{} and \PortugalUzbekistanLambdaAway{} implied \PortugalUzbekistanExpectedTotal{} expected goals rather than the five observed, so even the correctly favored Portugal win produced negative log score \PortugalUzbekistanNegLog{}. Conversely, Japan--Sweden ended 1--1 although Japan was assigned a \JapanSwedenHomeWinProbability{} win probability against a \JapanSwedenDrawProbability{} draw probability, with rates \JapanSwedenLambdaHome{} and \JapanSwedenLambdaAway{} and negative log score \JapanSwedenNegLog{}; Portugal--Congo DR's 1--1 draw was comparatively compatible, receiving draw probability \PortugalCongoDrawProbability{} and negative log score \PortugalCongoNegLog{} from rates \PortugalCongoLambdaHome{} and \PortugalCongoLambdaAway{}. These matches show high-score underprediction and favored teams failing to win, but no single realization disproves a probabilistic model, especially in a twelve-match test set.
+
+The model comparisons have direct interpretations:
+\begin{align*}
+\modeltwo-\modelone &: \text{effect of time weighting without attack--defense adjustment},\\
+\modelthree-\modelone &: \text{effect of attack--defense adjustment without time weighting},\\
+\modelfour-\modelthree &: \text{additional effect of time weighting after attack--defense adjustment},\\
+\modelfour-\modeltwo &: \text{additional effect of attack--defense adjustment after time weighting}.
+\end{align*}
+Because the test set contains only twelve matches, numerical improvements are described as observed test-set differences rather than definitive population effects.
+
+\begin{table}[H]
+\centering
+\caption{Group-specific Brier and log scores.}
+\label{tab:group-performance}
+\small
+\input{generated/latex/group_performance_table.tex}
+\end{table}
+
+\section{Group-Stage Simulation}
+
+For each model, the six matches in each group are simulated independently 50,000 times from the corresponding joint scoreline distributions, using random seed 401026. Three points are awarded for a win and one point for a draw. The FIFA order is then applied: total points; head-to-head points, goal difference, and goals scored among the tied teams; overall goal difference; and overall goals scored \parencite{fifaTiebreakers2026}. If head-to-head criteria separate some teams but leave a smaller subset tied, the same head-to-head criteria are reapplied to that subset before overall criteria are used.
+
+The complete official procedure next uses team conduct score and the most recent FIFA men's world ranking. Neither quantity is simulated, so teams still tied after every available score-based criterion are randomly permuted with equal probability. This residual tie fallback approximates, rather than reproduces, the final two official criteria, and its frequency is reported.
+
+Detailed \modelfour{} results appear in \cref{tab:sim-f,tab:sim-k,fig:position-probabilities}; the compact all-model comparison in \cref{tab:simulation-model-comparison} completes the evidence for RQ5. Among the four descriptive exact-order probabilities, \BestExactOrderFModel{} is highest for Group F at \BestExactOrderFProbability{}, and \BestExactOrderKModel{} is highest for Group K at \BestExactOrderKProbability{}. Although the same model leads this measure in both groups, exact-order probability is not a proper scoring rule and does not by itself establish general predictive superiority.
+
+\begin{table}[H]
+\centering
+\caption{Group F simulation output under \modelfour{}.}
+\label{tab:sim-f}
+\scriptsize
+\input{generated/latex/simulation_f_table.tex}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Group K simulation output under \modelfour{}.}
+\label{tab:sim-k}
+\scriptsize
+\input{generated/latex/simulation_k_table.tex}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{generated/figures/position_probabilities.pdf}
+\caption{Simulated final-position probabilities under \modelfour{}.}
+\label{fig:position-probabilities}
+\end{figure}
+
+\section{Discussion}
+
+\subsection{Effect of time weighting}
+
+Historical validation does not support recency weighting at the selected half-life: \modeltwo{} is slightly worse than \modelone{} on every reported metric, and \modelfour{} is slightly worse than \modelthree{}. The half-life grid nevertheless selects \SelectedHalfLife{} days because it is the least harmful of the three candidates for the average \modeltwo{}/\modelfour{} exact-score negative log score. In the World Cup test set the direction changes: \modeltwo{} improves both Brier and log scores relative to \modelone{}, and \modelfour{} improves them relative to \modelthree{}. These are small, twelve-match differences rather than evidence that time weighting will generalize to future tournaments.
+
+\subsection{Effect of attack--defense adjustment}
+
+Attack--defense adjustment produces the clearest validation improvement: \modelthree{} has the best validation Brier, log score, goal MAE, and accuracy. The World Cup results are different. Both attack--defense models reduce goal MAE relative to their simpler counterparts, but their Brier and exact-score log scores are worse. Thus the adjustment moves expected goal totals closer to those observed while assigning less successful probabilities to complete scorelines and win--draw--loss outcomes in this small test set.
+
+The ratio-based attack--defense model has a clear interpretation, but it does not fully control for the historical quality of each opponent. A team can have a high observed attacking ratio because it faced weaker defenses, not only because its own attack was stronger. A joint regression estimated over a broader international dataset would address this issue more systematically, but it would constitute a different model from the four-model comparison planned here.
+
+\subsection{Combined model and group differences}
+
+The combined model is not uniformly strongest. It nearly matches \modelthree{} in validation and improves upon \modelthree{} in the World Cup, but it does not surpass the simpler models on the World Cup proper scores. Attack--defense models have worse Brier and log scores in both groups, whereas the group-specific effect of time weighting is mixed. Each group contains only six matches, so these contrasts are descriptive.
+
+The simulations emphasize this uncertainty. Under \modelfour{}, the exact observed order occurs with probability \MFourExactF{} in Group F and \MFourExactK{} in Group K. Residual ties require the random approximation in \MFourFallbackF{} and \MFourFallbackK{} of simulations, respectively. Across all four models, \cref{tab:simulation-model-comparison} shows that \modeltwo{} has the largest exact-order probability in both groups. RQ5 therefore descriptively favors \modeltwo{} on this narrow group-level measure, but exact observed order is not a proper scoring rule; match-level proper scores remain the primary model comparison.
+
+\subsection{Limitations}
+\label{sec:limitations}
+
+Several limitations qualify the results:
+\begin{enumerate}[leftmargin=2em]
+    \item \textbf{Independent scores.} The model assumes conditional independence between the teams' goals. Match state can create dependence because scoring may change both teams' tactics. Bivariate-Poisson and Dixon--Coles models are established alternatives \parencite{dixoncoles1997,karlisntzoufras2003}.
+    \item \textbf{Mean--variance restriction.} A Poisson model imposes equality of conditional mean and variance. Descriptive overdispersion would indicate that the distribution does not capture all heterogeneity.
+    \item \textbf{Unequal opponent quality.} The ratio-based attack and defense measures do not jointly estimate every historical opponent's strength.
+    \item \textbf{Venue omitted from the four main models.} Historical home, away, and neutral matches are pooled, although venue labels remain in the cleaned data. The World Cup matches are neutral-site tournament matches, and venue effects could be studied in future work; they have appeared in earlier World Cup Poisson models \parencite{dyteclarke2000}.
+    \item \textbf{Match importance omitted.} Friendlies and competitive matches are not given separate importance weights. This avoids introducing another model dimension but may pool matches played under different incentives.
+    \item \textbf{Data quality and coverage.} The repository supplies broad international coverage rather than a purpose-built modelling panel. Twenty-eight nonzero shootout matches with incomplete goal-event records are excluded, and unrecorded extra-time events outside the screened candidates may remain a small source of error.
+    \item \textbf{Small World Cup test set.} Twelve matches are insufficient for strong general claims. Historical rolling validation is included to provide a larger pre-tournament comparison.
+    \item \textbf{Incomplete simulation tie-break model.} Team conduct scores and FIFA ranking are not simulated. Residual ties after every score-based criterion are randomized as an approximation, and their observed frequencies are reported in \cref{tab:simulation-model-comparison}.
+\end{enumerate}
+
+\section{Conclusion}
+
+This report compared four Poisson models while keeping the historical sample, validation period, and final World Cup test set fixed. The attack--defense model \BestValidationModel{} achieved the best historical validation log score, but the time-weighted basic model achieved the best World Cup Brier and exact-score log scores. Time weighting helped modestly on the World Cup matches but not in rolling validation, while attack--defense adjustment improved World Cup goal MAE without improving its proper probability scores. Corrected FIFA-order simulations give low exact-observed-order probabilities, with \modeltwo{} producing the largest value in both Groups F and K. RQ5 therefore descriptively favors \modeltwo{} on exact order, but this quantity is secondary to proper match-level scores. Consequently, the results support attack--defense structure as a useful historical description, but they do not justify treating the most elaborate model as universally superior. Future work could estimate opponent strength jointly, add venue and match-importance effects, and model low-score dependence.
+
+\begingroup
+\sloppy
+\printbibliography
+\endgroup
+
+\appendix
+\section{Reproducibility Checklist}
+
+The completed pipeline was checked against the following reproducibility requirements:
+\begin{enumerate}[leftmargin=2em]
+    \item The historical data cover 11 June 2022 through 10 June 2026.
+    \item The World Cup scores are never used to estimate parameters or select the half-life.
+    \item All four models use the same cleaned match set.
+    \item Extra-time and penalty-shootout treatment is consistent and documented.
+    \item Validation predictions use only matches dated earlier than the predicted match.
+    \item The selected half-life is determined from validation data only.
+    \item Every probability vector sums to one within numerical tolerance.
+    \item The omitted scoreline tail probability is below $10^{-8}$ per team.
+    \item Model tables are generated directly from analysis output rather than manually transcribed.
+    \item The random seed and number of Monte Carlo replications are reported.
+    \item Position probabilities sum correctly by team and position, top-two probabilities equal first plus second, and every simulated standing is a permutation of the four teams.
+    \item Simulations reproduce exactly under random seed 401026, and residual group-ranking tie frequency is reported.
+    \item Every numerical statement in the abstract, results, discussion, and conclusion matches a table or figure.
+\end{enumerate}
+
+\section{Model Selection and Simulation Diagnostics}
+
+\cref{tab:half-life-grid} reports the complete validation objective used to select the shared half-life for \modeltwo{} and \modelfour{}. \cref{tab:simulation-model-comparison} summarizes the corrected FIFA-order simulations for all four models and supplies the compact cross-model evidence required by RQ5.
+
+\begin{table}[H]
+\centering
+\caption{Validation exact-score negative log scores for the predefined half-life candidates. The selection mean is the unweighted mean of the \modeltwo{} and \modelfour{} columns.}
+\label{tab:half-life-grid}
+\small
+\input{generated/latex/half_life_selection_table.tex}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{All-model simulation comparison under the corrected FIFA score-based tie-break order. Residual fallback frequencies measure simulations requiring random approximation of unavailable conduct and ranking criteria.}
+\label{tab:simulation-model-comparison}
+\small
+\input{generated/latex/simulation_model_comparison.tex}
+\end{table}
+
+\section{Full Match-Level Output}
+
+The complete machine-generated model-by-match output is given in \cref{tab:full-match-output}.
+
+\begin{landscape}
+\tiny
+\renewcommand{\arraystretch}{0.92}
+\input{generated/latex/full_prediction_table.tex}
+\end{landscape}
+
+\end{document}
